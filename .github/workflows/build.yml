@@ -1,0 +1,46 @@
+name: Build ZMK Firmware
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: zmkfirmware/zmk-build-arm:stable
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache west modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            modules/
+            tools/
+            zephyr/
+            bootloader/
+            zmk/
+          key: ${{ runner.os }}-west-${{ hashFiles('config/west.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-west-
+
+      - name: West Init
+        run: west init -l config
+
+      - name: West Update
+        run: west update
+
+      - name: West Zephyr export
+        run: west zephyr-export
+
+      - name: West Build (Quill)
+        run: west build -s zmk/app -b seeeduino_xiao_ble -- -DSHIELD=quill -DZMK_CONFIG="${GITHUB_WORKSPACE}/config"
+
+      - name: Rename UF2
+        run: cp build/zephyr/zmk.uf2 quill.uf2
+
+      - name: Upload Firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: quill-firmware
+          path: quill.uf2

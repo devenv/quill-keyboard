@@ -1,0 +1,79 @@
+/*
+ * Quill 2-Button Keyboard Mode
+ * 
+ * Button A (Left):
+ *   - Single tap: Enter
+ *   - Double tap: Backspace
+ *   - Hold: Alt+Ctrl modifier
+ *   - Hold A → tap B: Ctrl+Backspace
+ * 
+ * Button B (Right):
+ *   - Single tap: Enter
+ *   - Double tap: Backspace
+ *   - Hold: PLACEHOLDER (future: recording mode)
+ *   - Hold B → tap A: Ctrl+Backspace
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+
+/ {
+    behaviors {
+        // Tap-dance: single tap = Enter, double tap = Backspace
+        td_a: tap_dance_a {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&kp ENTER>, <&kp BSPC>;
+        };
+
+        td_b: tap_dance_b {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&kp ENTER>, <&kp BSPC>;
+        };
+
+        // Hold-tap for Button A: tap=tap-dance, hold=Alt+Ctrl
+        ht_a: hold_tap_a {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            bindings = <&kp>, <&td_a>;
+        };
+
+        // Hold-tap for Button B: tap=tap-dance, hold=layer switch
+        ht_b: hold_tap_b {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <150>;
+            bindings = <&mo>, <&td_b>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        default_layer { // Layer 0
+            display-name = "Base";
+// ------------------------------------
+// | Button A (Alt+Ctrl) | Button B (Placeholder) |
+            bindings = <
+                &ht_a LC(LALT) 0    &ht_b 1 0
+            >;
+        };
+
+        combo_layer { // Layer 1 - Active when either button held
+            display-name = "Combo";
+// ------------------------------------
+// | Ctrl+Backspace | Ctrl+Backspace |
+            bindings = <
+                &kp LC(BSPC)    &kp LC(BSPC)
+            >;
+        };
+    };
+};

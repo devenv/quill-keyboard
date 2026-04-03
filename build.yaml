@@ -1,0 +1,5 @@
+# ZMK Build Configuration for Quill
+---
+include:
+  - board: seeeduino_xiao_ble
+    shield: quill
